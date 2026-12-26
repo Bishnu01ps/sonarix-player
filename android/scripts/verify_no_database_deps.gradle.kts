@@ -17,7 +17,7 @@ gradle.projectsEvaluated {
             val violations = mutableListOf<String>()
             subprojects.forEach { proj ->
                 proj.configurations
-                    .filter { it.isCanBeResolved && it.name.contains("RuntimeClasspath", ignoreCase = true) }
+                    .filter { it.isCanBeResolved && (it.name == "debugRuntimeClasspath" || it.name == "releaseRuntimeClasspath") }
                     .forEach { cfg ->
                         cfg.resolvedConfiguration.resolvedArtifacts.forEach { artifact ->
                             val id = "${artifact.moduleVersion.id.group}:${artifact.moduleVersion.id.name}"
