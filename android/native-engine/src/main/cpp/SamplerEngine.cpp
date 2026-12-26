@@ -5,7 +5,8 @@ namespace sonarix {
 void SamplerEngine::loadPad(size_t index, std::shared_ptr<PcmBuffer> buf) noexcept {
     if (index >= kNumPads) return;
     voices_[index].active.store(false, std::memory_order_relaxed);
-    voices_[index].buffer.store(std::move(buf), std::memory_order_release);
+    voices_[index].ownedBuffer = std::move(buf);
+    voices_[index].buffer.store(voices_[index].ownedBuffer.get(), std::memory_order_release);
 }
 
 void SamplerEngine::triggerPad(size_t index, float gain, bool loop) noexcept {
@@ -31,7 +32,7 @@ void SamplerEngine::renderFrame(float& outL, float& outR) noexcept {
     outR = 0.0f;
     for (auto& v : voices_) {
         if (!v.active.load(std::memory_order_acquire)) continue;
-        auto buf = v.buffer.load(std::memory_order_acquire);
+        const PcmBuffer* buf = v.buffer.load(std::memory_order_acquire);
         if (!buf || buf->frameCount() == 0) {
             v.active.store(false, std::memory_order_relaxed);
             continue;

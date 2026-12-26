@@ -19,7 +19,8 @@ public:
 
 private:
     struct PadVoice {
-        std::atomic<std::shared_ptr<PcmBuffer>> buffer{nullptr};
+        std::shared_ptr<PcmBuffer> ownedBuffer;
+        std::atomic<const PcmBuffer*> buffer{nullptr};
         std::atomic<bool> active{false};
         std::atomic<bool> loop{false};
         std::atomic<float> gain{1.0f};

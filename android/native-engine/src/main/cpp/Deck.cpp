@@ -11,18 +11,20 @@ void Deck::setOutputSampleRate(float sr) noexcept {
 }
 
 void Deck::loadBuffer(std::shared_ptr<PcmBuffer> buffer) noexcept {
-    buffer_.store(std::move(buffer), std::memory_order_release);
+    playing_.store(false, std::memory_order_relaxed);
+    ownedBuffer_ = std::move(buffer);
+    buffer_.store(ownedBuffer_.get(), std::memory_order_release);
     playhead_.store(0.0, std::memory_order_relaxed);
     slipHead_.store(0.0, std::memory_order_relaxed);
     cueFrame_.store(0.0, std::memory_order_relaxed);
     loopEnabled_.store(false, std::memory_order_relaxed);
-    playing_.store(false, std::memory_order_relaxed);
     currentSpeed_ = 0.0f;
 }
 
 void Deck::unload() noexcept {
     playing_.store(false, std::memory_order_relaxed);
     buffer_.store(nullptr, std::memory_order_release);
+    ownedBuffer_.reset();
     playhead_.store(0.0, std::memory_order_relaxed);
     peak_.store(0.0f, std::memory_order_relaxed);
 }
@@ -78,14 +80,14 @@ void Deck::setFilter(float value) noexcept {
 }
 
 double Deck::durationFrames() const noexcept {
-    auto buf = buffer_.load(std::memory_order_acquire);
+    const PcmBuffer* buf = buffer_.load(std::memory_order_acquire);
     return buf ? static_cast<double>(buf->frameCount()) : 0.0;
 }
 
 void Deck::renderFrame(float& outL, float& outR) noexcept {
     outL = 0.0f;
     outR = 0.0f;
-    auto buf = buffer_.load(std::memory_order_acquire);
+    const PcmBuffer* buf = buffer_.load(std::memory_order_acquire);
     if (!buf || buf->frameCount() < 2) {
         peak_.store(0.0f, std::memory_order_relaxed);
         return;

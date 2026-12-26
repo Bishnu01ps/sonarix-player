@@ -45,7 +45,8 @@ public:
 
 private:
     float outputSampleRate_ = 48000.0f;
-    std::atomic<std::shared_ptr<PcmBuffer>> buffer_{nullptr};
+    std::shared_ptr<PcmBuffer> ownedBuffer_;
+    std::atomic<const PcmBuffer*> buffer_{nullptr};
     std::atomic<bool> playing_{false};
     std::atomic<bool> reverse_{false};
     std::atomic<bool> slip_{false};
