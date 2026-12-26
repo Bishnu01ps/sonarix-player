@@ -78,7 +78,7 @@ fun DjConsoleScreen() {
                     containerColor = if (liveMode) SonarixColors.DeckBOrange else SonarixColors.Panel
                 )
             ) {
-                Text(if (liveMode) "LIVE LOCK ON" : "LIVE MODE", fontSize = 10.sp)
+                Text(if (liveMode) "LIVE LOCK ON" else "LIVE MODE", fontSize = 10.sp)
             }
         }
 
@@ -256,7 +256,7 @@ private fun DeckColumn(
                 onClick = onPlayToggle,
                 modifier = Modifier.weight(1.3f).height(38.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = if (playing) accent else SonarixColors.EmeraldMeter)
-            ) { Text(if (playing) "PAUSE" : "PLAY", color = SonarixColors.MatteBlack, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+            ) { Text(if (playing) "PAUSE" else "PLAY", color = SonarixColors.MatteBlack, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
         }
     }
 }
