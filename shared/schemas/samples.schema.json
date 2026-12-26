@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sonarix.local/schemas/samples.schema.json",
+  "title": "SONARIX Sampler Banks",
+  "type": "object",
+  "required": ["schemaVersion", "revision", "updatedAt", "banks"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "revision": { "type": "integer", "minimum": 0 },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "banks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "order", "pads"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-zA-Z0-9_-]{3,64}$" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "description": { "type": "string", "maxLength": 300 },
+          "order": { "type": "integer", "minimum": 0 },
+          "pads": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "object",
+              "required": ["index", "label", "triggerMode", "gain", "beatSync", "color"],
+              "properties": {
+                "index": { "type": "integer", "minimum": 0, "maximum": 15 },
+                "label": { "type": "string", "maxLength": 40 },
+                "sampleId": { "type": ["string", "null"] },
+                "sha256": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+                "size": { "type": ["integer", "null"], "minimum": 0 },
+                "mimeType": { "type": ["string", "null"] },
+                "downloadEndpoint": { "type": ["string", "null"] },
+                "triggerMode": { "type": "string", "enum": ["one_shot", "hold", "loop", "retrigger"] },
+                "gain": { "type": "number", "minimum": 0, "maximum": 2 },
+                "beatSync": { "type": "boolean" },
+                "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

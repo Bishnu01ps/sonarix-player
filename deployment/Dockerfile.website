@@ -1,0 +1,21 @@
+FROM node:24-alpine AS builder
+WORKDIR /app/website
+COPY website/package.json ./
+RUN npm install --no-audit --no-fund
+COPY website ./
+ARG NEXT_PUBLIC_API_BASE_URL=""
+ARG API_PROXY_TARGET=""
+ENV NEXT_PUBLIC_API_BASE_URL=$NEXT_PUBLIC_API_BASE_URL
+ENV API_PROXY_TARGET=$API_PROXY_TARGET
+RUN npm run build
+
+FROM node:24-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+ENV HOSTNAME=0.0.0.0
+ENV PORT=3000
+COPY --from=builder /app/website/.next/standalone ./
+COPY --from=builder /app/website/.next/static ./.next/static
+USER node
+EXPOSE 3000
+CMD ["node", "server.js"]

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "updatedAt": "2026-01-01T00:00:00.000Z",
+  "banks": [
+    {
+      "id": "bank-factory-1",
+      "name": "Bank A — Drops & Hits",
+      "description": "Default 16-pad starter bank (assign authorized audio samples in admin or locally)",
+      "order": 1,
+      "pads": [
+        { "index": 0, "label": "KICK", "sampleId": null, "sha256": null, "size": null, "mimeType": null, "downloadEndpoint": null, "triggerMode": "one_shot", "gain": 1.0, "beatSync": true, "color": "#1E90FF" },
+        { "index": 1, "label": "SNARE", "sampleId": null, "sha256": null, "size": null, "mimeType": null, "downloadEndpoint": null, "triggerMode": "one_shot", "gain": 1.0, "beatSync": true, "color": "#00D4FF" },
+        { "index": 2, "label": "CLAP", "sampleId": null, "sha256": null, "size": null, "mimeType": null, "downloadEndpoint": null, "triggerMode": "one_shot", "gain": 0.9, "beatSync": false, "color": "#FF7A18" },
+        { "index": 3, "label": "RISER", "sampleId": null, "sha256": null, "size": null, "mimeType": null, "downloadEndpoint": null, "triggerMode": "hold", "gain": 0.85, "beatSync": true, "color": "#FF4D6D" }
+      ]
+    }
+  ]
+}

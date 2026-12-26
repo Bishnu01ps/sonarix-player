@@ -1,0 +1,61 @@
+name: Build Installable Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "android/**"
+      - ".github/workflows/build-apk.yml"
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: "Backend API base URL baked into the APK (e.g. https://sonarix-api.onrender.com)"
+        required: false
+        default: "https://sonarix-api.onrender.com"
+
+permissions:
+  contents: read
+
+jobs:
+  build-debug-apk:
+    name: Build Installable Debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK, NDK 27, and CMake
+        uses: android-actions/setup-android@v3
+      - name: Install required NDK & CMake packages
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+
+      - name: Set up Gradle 8.11.1 (no committed wrapper jar required)
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Verify database-free dependencies & assemble debug APK
+        working-directory: android
+        env:
+          API_URL: ${{ inputs.api_base_url || vars.SONARIX_API_BASE_URL || 'https://sonarix-api.onrender.com' }}
+        run: |
+          gradle verifyNoDatabaseDependencies :app:assembleDebug -PSONARIX_API_BASE_URL="$API_URL" --no-daemon
+
+      - name: Package APK & SHA-256 checksum
+        run: |
+          mkdir -p dist-apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist-apk/SONARIX-v1.0.0-debug.apk
+          cd dist-apk && sha256sum SONARIX-v1.0.0-debug.apk > SONARIX-v1.0.0-debug.apk.sha256
+          cat SONARIX-v1.0.0-debug.apk.sha256
+
+      - name: Upload installable APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SONARIX-v1.0.0-debug-apk
+          path: dist-apk/
+          retention-days: 30

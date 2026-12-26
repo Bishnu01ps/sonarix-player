@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "updatedAt": "2026-01-01T00:00:00.000Z",
+  "packageName": "com.sonarix.player",
+  "minimumSupportedVersionCode": 1,
+  "expectedSignerSha256": null,
+  "channel": "stable",
+  "latestRelease": null,
+  "history": []
+}

@@ -1,0 +1,86 @@
+# Render Blueprint — Database-Free SONARIX PLAYER Hosting
+# Zero database services provisioned (no Postgres, no Redis, no MongoDB).
+# Durable server-private JSON state and local media storage live on a persistent Render Disk at /data.
+services:
+  - type: web
+    name: sonarix-api
+    runtime: docker
+    dockerfilePath: ./deployment/Dockerfile.backend
+    dockerContext: .
+    plan: starter
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    disk:
+      name: sonarix-data
+      mountPath: /data
+      sizeGB: 10
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: "4000"
+      - key: SONARIX_DATA_DIR
+        value: /data
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: Strict
+      - key: ADMIN_USERNAME
+        value: admin
+      # Set privately in the Render Dashboard after running: node backend/src/cli/initAdmin.ts
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: TOKEN_ENCRYPTION_KEY
+        generateValue: true
+      # Change to "gdrive" after setting GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET in Render Dashboard
+      - key: STORAGE_PROVIDER
+        value: local
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        sync: false
+      - key: GOOGLE_DRIVE_ROOT_FOLDER_NAME
+        value: SONARIX PLAYER
+      - key: GITHUB_RELEASES_OWNER
+        value: Bishnu01ps
+      - key: GITHUB_RELEASES_REPO
+        value: sonarix-player
+      - key: EXPECTED_ANDROID_PACKAGE
+        value: com.sonarix.player
+      - key: EXPECTED_SIGNER_SHA256
+        sync: false
+      - key: PUBLIC_API_BASE_URL
+        sync: false
+      - key: ADMIN_ORIGIN
+        sync: false
+
+  - type: web
+    name: sonarix-website
+    runtime: docker
+    dockerfilePath: ./deployment/Dockerfile.website
+    dockerContext: .
+    plan: starter
+    healthCheckPath: /login
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3000"
+      - key: HOSTNAME
+        value: 0.0.0.0
+      # Same-origin proxy target: forwards /api/v1/* cleanly to sonarix-api so HttpOnly SameSite cookies work
+      - key: API_PROXY_TARGET
+        fromService:
+          type: web
+          name: sonarix-api
+          envVarKey: RENDER_EXTERNAL_URL
+      # Leave empty so browser calls same-origin /api/v1/* through Next.js rewrite proxy
+      - key: NEXT_PUBLIC_API_BASE_URL
+        value: ""

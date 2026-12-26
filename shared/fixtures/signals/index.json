@@ -1,0 +1,29 @@
+[
+  {
+    "file": "edm-pulse-128bpm.wav",
+    "title": "Synthetic Pulse 128",
+    "categoryId": "cat-edm-songs",
+    "bpm": 128,
+    "key": "Am",
+    "size": 705644,
+    "sha256": "137d1da440c5156a4c0d534980f82970e2d8693df5fddd0e26b4895514f43e53"
+  },
+  {
+    "file": "sound-check-1khz.wav",
+    "title": "Reference Tone 1 kHz",
+    "categoryId": "cat-sound-check",
+    "bpm": 120,
+    "key": "C",
+    "size": 352844,
+    "sha256": "5bcadf4906ad82ca41cc370ccb99b51cc1b62bafb30dc2cfd463a6b39b582967"
+  },
+  {
+    "file": "drop-sweep-128bpm.wav",
+    "title": "Synthetic Drop Sweep",
+    "categoryId": "cat-drop",
+    "bpm": 128,
+    "key": "Em",
+    "size": 705644,
+    "sha256": "c59407418af6c9d045908a605554c78a60cd9e88c375fdc823309776f2315986"
+  }
+]

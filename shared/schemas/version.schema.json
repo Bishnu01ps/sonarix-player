@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sonarix.local/schemas/version.schema.json",
+  "title": "SONARIX Android Release Policy",
+  "type": "object",
+  "required": ["schemaVersion", "revision", "updatedAt", "packageName", "minimumSupportedVersionCode", "channel", "latestRelease"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "revision": { "type": "integer", "minimum": 0 },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "packageName": { "type": "string", "const": "com.sonarix.player" },
+    "minimumSupportedVersionCode": { "type": "integer", "minimum": 1 },
+    "expectedSignerSha256": { "type": ["string", "null"], "pattern": "^[A-Fa-f0-9:]{64,95}$" },
+    "channel": { "type": "string", "enum": ["stable", "beta", "canary"] },
+    "latestRelease": {
+      "type": ["object", "null"],
+      "required": ["versionName", "versionCode", "tagName", "releaseNotes", "assetName", "downloadUrl", "sha256", "size", "channel", "publishedAt", "published"],
+      "properties": {
+        "versionName": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([+-][0-9A-Za-z.-]+)?$" },
+        "versionCode": { "type": "integer", "minimum": 1 },
+        "tagName": { "type": "string", "minLength": 1 },
+        "releaseNotes": { "type": "string", "maxLength": 10000 },
+        "assetName": { "type": "string", "pattern": "\\.apk$" },
+        "downloadUrl": { "type": "string", "format": "uri" },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "size": { "type": "integer", "minimum": 1 },
+        "signerSha256": { "type": ["string", "null"] },
+        "channel": { "type": "string", "enum": ["stable", "beta", "canary"] },
+        "scheduledAt": { "type": ["string", "null"], "format": "date-time" },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "published": { "type": "boolean" }
+      }
+    },
+    "history": {
+      "type": "array",
+      "items": { "type": "object" }
+    }
+  }
+}

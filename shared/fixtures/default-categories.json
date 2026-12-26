@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "updatedAt": "2026-01-01T00:00:00.000Z",
+  "categories": [
+    {
+      "id": "cat-edm-songs",
+      "name": "EDM Songs",
+      "parentId": null,
+      "description": "High-energy electronic dance tracks",
+      "color": "#1E90FF",
+      "icon": "disc-3",
+      "artworkEndpoint": null,
+      "order": 1,
+      "visible": true,
+      "archived": false,
+      "isDefaultSeed": true,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "cat-sound-check",
+      "name": "Sound Check",
+      "parentId": null,
+      "description": "Calibration tones, sweeps, and PA check tracks",
+      "color": "#00D4FF",
+      "icon": "activity",
+      "artworkEndpoint": null,
+      "order": 2,
+      "visible": true,
+      "archived": false,
+      "isDefaultSeed": true,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "cat-drop",
+      "name": "Drop",
+      "parentId": null,
+      "description": "Impact drops, transitions, and crowd weapons",
+      "color": "#FF7A18",
+      "icon": "zap",
+      "artworkEndpoint": null,
+      "order": 3,
+      "visible": true,
+      "archived": false,
+      "isDefaultSeed": true,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sonarix.local/schemas/songs.schema.json",
+  "title": "SONARIX Songs Catalog",
+  "type": "object",
+  "required": ["schemaVersion", "revision", "updatedAt", "songs"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "revision": { "type": "integer", "minimum": 0 },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "songs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "artist",
+          "categoryIds",
+          "contentVersion",
+          "status",
+          "mimeType",
+          "format",
+          "size",
+          "sha256",
+          "durationMs",
+          "downloadEndpoint"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-zA-Z0-9_-]{3,64}$" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "artist": { "type": "string", "maxLength": 200 },
+          "album": { "type": "string", "maxLength": 200 },
+          "categoryIds": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^[a-zA-Z0-9_-]{3,64}$" },
+            "uniqueItems": true
+          },
+          "tags": { "type": "array", "items": { "type": "string", "maxLength": 64 } },
+          "description": { "type": "string", "maxLength": 2000 },
+          "bpm": { "type": ["number", "null"], "minimum": 20, "maximum": 300 },
+          "musicalKey": { "type": ["string", "null"], "maxLength": 16 },
+          "camelotKey": { "type": ["string", "null"], "pattern": "^(1[0-2]|[1-9])[AB]$" },
+          "durationMs": { "type": "integer", "minimum": 0 },
+          "sampleRate": { "type": "integer", "minimum": 8000 },
+          "channels": { "type": "integer", "minimum": 1, "maximum": 8 },
+          "bitrateKbps": { "type": ["integer", "null"], "minimum": 1 },
+          "format": { "type": "string", "enum": ["mp3", "wav", "flac", "aac", "m4a", "ogg", "opus", "aiff"] },
+          "mimeType": { "type": "string", "minLength": 3 },
+          "contentVersion": { "type": "integer", "minimum": 1 },
+          "size": { "type": "integer", "minimum": 0 },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "artworkEndpoint": { "type": ["string", "null"] },
+          "artworkSha256": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+          "downloadEndpoint": { "type": "string", "pattern": "^/api/v1/songs/" },
+          "downloadPolicy": { "type": "string", "enum": ["default", "wifi_only", "preload", "on_demand"] },
+          "featured": { "type": "boolean" },
+          "order": { "type": "integer", "minimum": 0 },
+          "status": { "type": "string", "enum": ["draft", "published", "archived", "unpublished"] },
+          "addedAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  }
+}

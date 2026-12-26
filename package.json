@@ -1,0 +1,29 @@
+{
+  "name": "sonarix-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SONARIX open-source database-free Android DJ console and SONARIX PLAYER self-hosted admin platform",
+  "license": "Apache-2.0",
+  "workspaces": [
+    "shared",
+    "backend",
+    "website"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "verify:no-db": "node deployment/scripts/verify-no-db.mjs",
+    "build:shared": "npm --workspace=shared run build",
+    "build:backend": "npm --workspace=backend run build",
+    "build:website": "npm --workspace=website run build",
+    "build": "npm run build:shared && npm run build:backend && npm run build:website",
+    "test:shared": "npm --workspace=shared run test",
+    "test:backend": "npm --workspace=backend run test",
+    "test": "npm run verify:no-db && npm run test:shared && npm run test:backend",
+    "dev:backend": "npm --workspace=backend run dev",
+    "dev:website": "npm --workspace=website run dev",
+    "init-admin": "npm --workspace=backend run init-admin",
+    "seed:signals": "npm --workspace=backend run seed:signals"
+  }
+}

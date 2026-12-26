@@ -1,0 +1,50 @@
+# Database-free production composition: API + Admin Website + Caddy HTTPS reverse proxy.
+# Zero PostgreSQL, MongoDB, Redis, Prisma, or SQLite containers.
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile.backend
+    restart: unless-stopped
+    env_file: ../.env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 4000
+      SONARIX_DATA_DIR: /data
+      COOKIE_SECURE: "true"
+    volumes:
+      - sonarix_data:/data
+    expose:
+      - "4000"
+
+  website:
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile.website
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${PUBLIC_API_BASE_URL}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    expose:
+      - "3000"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+      - website
+
+volumes:
+  sonarix_data:
+  caddy_data:
+  caddy_config:

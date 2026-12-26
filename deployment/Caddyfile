@@ -1,0 +1,10 @@
+# Replace example.com with your actual domain pointing at this host.
+sonarix.example.com {
+    handle /api/v1/* {
+        reverse_proxy backend:4000
+    }
+    handle {
+        reverse_proxy website:3000
+    }
+    encode gzip
+}

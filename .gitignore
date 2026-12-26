@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+website/.next/
+website/out/
+backend/dist/
+shared/dist/
+
+# Secrets & local state (NEVER commit!)
+.env
+.env.local
+.env.production
+*.jks
+*.keystore
+signing.properties
+google-credentials.json
+backend/data/
+data/
+*.log
+*.jsonl
+
+# Android / Gradle
+android/.gradle/
+android/build/
+android/*/build/
+android/*/*/build/
+android/local.properties
+android/.idea/
+android/*.iml
+android/.cxx/
+android/.externalNativeBuild/
+*.apk
+*.aab
+*.ap_
+
+# IDE & OS
+.vscode/
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak

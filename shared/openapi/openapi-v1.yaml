@@ -1,0 +1,249 @@
+openapi: 3.1.0
+info:
+  title: SONARIX PLAYER API
+  version: 1.0.0
+  description: |
+    Database-free HTTPS API for the SONARIX Android DJ console and SONARIX PLAYER admin dashboard.
+    Backed by Google Drive (or local durable file storage in self-host/dev mode) and versioned JSON documents.
+  license:
+    name: Apache-2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0
+servers:
+  - url: http://localhost:4000/api/v1
+    description: Local development
+  - url: https://your-sonarix-host.example/api/v1
+    description: Production HTTPS deployment
+tags:
+  - name: Health
+  - name: Devices
+  - name: App
+  - name: Sync
+  - name: Catalog
+  - name: Admin
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Server health, storage mode, and current revisions (no secrets)
+      responses:
+        "200": { description: Healthy }
+  /devices/register:
+    post:
+      tags: [Devices]
+      summary: Register an Android installation UUID and issue short-lived credentials or pending approval
+      responses:
+        "201": { description: Device registered }
+        "400": { description: Invalid payload }
+  /devices/activate:
+    post:
+      tags: [Devices]
+      summary: Activate a private library device using a one-time activation code
+      responses:
+        "200": { description: Activated }
+        "403": { description: Invalid or expired activation code }
+  /devices/refresh:
+    post:
+      tags: [Devices]
+      summary: Rotate short-lived device access token
+      responses:
+        "200": { description: Token refreshed }
+        "401": { description: Revoked or invalid token }
+  /devices/heartbeat:
+    post:
+      tags: [Devices]
+      summary: Update bounded device status record (consented metrics only)
+      responses:
+        "200": { description: Recorded }
+  /app/version:
+    get:
+      tags: [App]
+      summary: Current APK release policy and minimum supported versionCode
+      responses:
+        "200": { description: Version policy JSON with ETag }
+        "304": { description: Not Modified }
+  /app/config:
+    get:
+      tags: [App]
+      summary: Current allowlisted remote configuration document
+      responses:
+        "200": { description: Config JSON with ETag }
+        "304": { description: Not Modified }
+  /app/releases/latest:
+    get:
+      tags: [App]
+      summary: Latest verified APK release sourced from GitHub Releases
+      responses:
+        "200": { description: Release metadata }
+  /sync/manifest:
+    get:
+      tags: [Sync]
+      summary: Atomic manifest pointer for the active complete revision
+      responses:
+        "200": { description: Manifest JSON with ETag }
+        "304": { description: Not Modified }
+  /sync/changes:
+    get:
+      tags: [Sync]
+      summary: Incremental change summary relative to client libraryRevision & configRevision
+      parameters:
+        - name: sinceLibraryRevision
+          in: query
+          schema: { type: integer, minimum: 0 }
+        - name: sinceConfigRevision
+          in: query
+          schema: { type: integer, minimum: 0 }
+      responses:
+        "200": { description: Changed document keys and delta metadata }
+  /sync/status:
+    post:
+      tags: [Sync]
+      summary: Submit optional consented client sync outcome
+      responses:
+        "200": { description: Recorded }
+  /sync/events:
+    get:
+      tags: [Sync]
+      summary: Optional Server-Sent Events stream for live revision/config notifications
+      responses:
+        "200": { description: text/event-stream }
+  /categories:
+    get:
+      tags: [Catalog]
+      summary: List published categories (dynamic, driven by categories.json)
+      responses:
+        "200": { description: Categories JSON }
+  /songs:
+    get:
+      tags: [Catalog]
+      summary: List, filter, and paginate published songs
+      responses:
+        "200": { description: Paginated songs }
+  /songs/{id}:
+    get:
+      tags: [Catalog]
+      summary: Get single song metadata
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Song metadata }
+        "404": { description: Not found }
+  /songs/{id}/download:
+    get:
+      tags: [Catalog]
+      summary: Stream authorized song audio supporting HTTP Range, ETag, and SHA-256 header
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: Range
+          in: header
+          schema: { type: string }
+      responses:
+        "200": { description: Full audio stream }
+        "206": { description: Partial byte range stream }
+        "401": { description: Unauthorized or revoked device }
+        "404": { description: Not found }
+  /playlists:
+    get:
+      tags: [Catalog]
+      summary: List published playlists
+      responses:
+        "200": { description: Playlists JSON }
+  /samples:
+    get:
+      tags: [Catalog]
+      summary: List published sampler banks
+      responses:
+        "200": { description: Samples JSON }
+  /announcements:
+    get:
+      tags: [Catalog]
+      summary: List active announcements
+      responses:
+        "200": { description: Announcements list }
+  /admin/login:
+    post:
+      tags: [Admin]
+      summary: Admin login using Argon2id password check, rate limiting, and optional TOTP 2FA
+      responses:
+        "200": { description: Sets HttpOnly SameSite cookie + returns CSRF token }
+        "401": { description: Invalid credentials }
+        "429": { description: Rate limited }
+  /admin/logout:
+    post:
+      tags: [Admin]
+      summary: Revoke current admin session cookie
+      responses:
+        "200": { description: Logged out }
+  /admin/dashboard:
+    get:
+      tags: [Admin]
+      summary: Real counts, Drive quota, health, sync stats, recent logs
+      responses:
+        "200": { description: Dashboard payload }
+  /admin/drive/status:
+    get:
+      tags: [Admin]
+      summary: Google Drive connection status and quota (never returns tokens)
+      responses:
+        "200": { description: Drive status }
+  /admin/drive/connect:
+    post:
+      tags: [Admin]
+      summary: Generate OAuth 2.0 consent URL with state CSRF token
+      responses:
+        "200": { description: Auth URL }
+  /admin/drive/callback:
+    get:
+      tags: [Admin]
+      summary: Verify OAuth state, exchange code, encrypt refresh token, bootstrap Drive folder layout
+      responses:
+        "200": { description: Connected }
+  /admin/drive/disconnect:
+    post:
+      tags: [Admin]
+      summary: Safely remove stored OAuth token while leaving cloud files untouched
+      responses:
+        "200": { description: Disconnected }
+  /admin/uploads:
+    post:
+      tags: [Admin]
+      summary: Initialize a resumable upload session
+      responses:
+        "201": { description: Upload session created }
+  /admin/uploads/resume:
+    post:
+      tags: [Admin]
+      summary: Upload chunk or resume existing session, verify SHA-256 on completion
+      responses:
+        "200": { description: Chunk accepted or upload finalized }
+  /admin/songs:
+    get: { tags: [Admin], summary: List all songs including drafts/archived, responses: { "200": { description: OK } } }
+    post: { tags: [Admin], summary: Create or bulk-update draft song metadata, responses: { "201": { description: Created } } }
+  /admin/categories:
+    get: { tags: [Admin], summary: List all categories including hidden/archived, responses: { "200": { description: OK } } }
+    post: { tags: [Admin], summary: Create category, responses: { "201": { description: Created } } }
+  /admin/releases:
+    post: { tags: [Admin], summary: Register/publish verified GitHub APK release, responses: { "200": { description: OK } } }
+  /admin/config/publish:
+    post: { tags: [Admin], summary: Publish remote configuration revision with conflict check, responses: { "200": { description: OK }, "409": { description: Revision conflict } } }
+  /admin/library/publish:
+    post: { tags: [Admin], summary: Atomically publish immutable revision snapshot and flip manifest pointer, responses: { "200": { description: OK }, "409": { description: Revision conflict } } }
+  /admin/backups:
+    get: { tags: [Admin], summary: List revision backups, responses: { "200": { description: OK } } }
+  /admin/backups/{revision}/restore:
+    post: { tags: [Admin], summary: Restore backup snapshot into a new higher revision, responses: { "200": { description: OK } } }
+  /admin/devices:
+    get: { tags: [Admin], summary: List registered devices, responses: { "200": { description: OK } } }
+  /admin/devices/{id}/approve:
+    post: { tags: [Admin], summary: Approve pending device, responses: { "200": { description: OK } } }
+  /admin/devices/{id}/revoke:
+    post: { tags: [Admin], summary: Revoke device future download access, responses: { "200": { description: OK } } }
+  /admin/activation-codes:
+    post: { tags: [Admin], summary: Generate one-time device activation code, responses: { "201": { description: Created } } }
+  /admin/logs:
+    get: { tags: [Admin], summary: Read bounded operational audit logs, responses: { "200": { description: OK } } }

@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sonarix.local/schemas/settings.schema.json",
+  "title": "SONARIX Remote Configuration",
+  "type": "object",
+  "required": ["schemaVersion", "revision", "updatedAt", "branding", "features", "audioDefaults", "syncPolicy", "announcements"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "revision": { "type": "integer", "minimum": 0 },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "branding": {
+      "type": "object",
+      "required": ["appTitle", "welcomeText", "deckAColor", "deckBColor", "accentColor", "backgroundColor", "surfaceColor"],
+      "additionalProperties": false,
+      "properties": {
+        "appTitle": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "welcomeText": { "type": "string", "maxLength": 300 },
+        "bannerText": { "type": ["string", "null"], "maxLength": 300 },
+        "splashArtworkEndpoint": { "type": ["string", "null"] },
+        "deckAColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "deckBColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "accentColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "backgroundColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "surfaceColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+      }
+    },
+    "features": {
+      "type": "object",
+      "required": ["samplerEnabled", "recordingEnabled", "automixEnabled", "effectsEnabled", "localImportEnabled", "playlistsEnabled", "syncEnabled"],
+      "additionalProperties": false,
+      "properties": {
+        "samplerEnabled": { "type": "boolean" },
+        "recordingEnabled": { "type": "boolean" },
+        "automixEnabled": { "type": "boolean" },
+        "effectsEnabled": { "type": "boolean" },
+        "localImportEnabled": { "type": "boolean" },
+        "playlistsEnabled": { "type": "boolean" },
+        "syncEnabled": { "type": "boolean" }
+      }
+    },
+    "audioDefaults": {
+      "type": "object",
+      "required": ["tempoRangePercent", "crossfaderCurve", "preferredBufferFrames", "masterGainDb", "limiterEnabled", "eqLowKillHz", "eqHighKillHz"],
+      "additionalProperties": false,
+      "properties": {
+        "tempoRangePercent": { "type": "integer", "enum": [6, 10, 16, 25, 50, 100] },
+        "crossfaderCurve": { "type": "string", "enum": ["smooth", "linear", "sharp", "scratch"] },
+        "preferredBufferFrames": { "type": "integer", "enum": [64, 128, 192, 256, 384, 512, 1024] },
+        "masterGainDb": { "type": "number", "minimum": -18, "maximum": 6 },
+        "limiterEnabled": { "type": "boolean" },
+        "eqLowKillHz": { "type": "integer", "minimum": 80, "maximum": 600 },
+        "eqHighKillHz": { "type": "integer", "minimum": 1500, "maximum": 10000 },
+        "defaultFxPreset": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "syncPolicy": {
+      "type": "object",
+      "required": ["defaultNetworkMode", "largeTransferConfirmBytes", "updateReminderHours", "backgroundSyncEnabled"],
+      "additionalProperties": false,
+      "properties": {
+        "defaultNetworkMode": { "type": "string", "enum": ["wifi_only", "wifi_and_mobile", "ask_first", "manual"] },
+        "largeTransferConfirmBytes": { "type": "integer", "minimum": 1048576 },
+        "updateReminderHours": { "type": "integer", "minimum": 1, "maximum": 720 },
+        "backgroundSyncEnabled": { "type": "boolean" }
+      }
+    },
+    "announcements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "message", "severity", "active", "createdAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string", "maxLength": 120 },
+          "message": { "type": "string", "maxLength": 1000 },
+          "severity": { "type": "string", "enum": ["info", "warning", "release"] },
+          "active": { "type": "boolean" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "expiresAt": { "type": ["string", "null"], "format": "date-time" }
+        }
+      }
+    }
+  }
+}

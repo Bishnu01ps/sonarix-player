@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sonarix.local/schemas/manifest.schema.json",
+  "title": "SONARIX Manifest",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "libraryRevision",
+    "configRevision",
+    "publishedAt",
+    "revisionPath",
+    "files",
+    "summary"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "libraryRevision": { "type": "integer", "minimum": 0 },
+    "configRevision": { "type": "integer", "minimum": 0 },
+    "publishedAt": { "type": "string", "format": "date-time" },
+    "publishedBy": { "type": "string", "minLength": 1 },
+    "previousRevision": { "type": ["integer", "null"], "minimum": 0 },
+    "revisionPath": { "type": "string", "pattern": "^revisions/[0-9]{6}$" },
+    "files": {
+      "type": "object",
+      "required": ["songs", "categories", "playlists", "settings", "samples", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "songs": { "$ref": "#/$defs/fileRef" },
+        "categories": { "$ref": "#/$defs/fileRef" },
+        "playlists": { "$ref": "#/$defs/fileRef" },
+        "settings": { "$ref": "#/$defs/fileRef" },
+        "samples": { "$ref": "#/$defs/fileRef" },
+        "version": { "$ref": "#/$defs/fileRef" }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["songCount", "categoryCount", "playlistCount", "sampleBankCount", "totalAudioBytes"],
+      "additionalProperties": false,
+      "properties": {
+        "songCount": { "type": "integer", "minimum": 0 },
+        "categoryCount": { "type": "integer", "minimum": 0 },
+        "playlistCount": { "type": "integer", "minimum": 0 },
+        "sampleBankCount": { "type": "integer", "minimum": 0 },
+        "totalAudioBytes": { "type": "integer", "minimum": 0 }
+      }
+    }
+  },
+  "$defs": {
+    "fileRef": {
+      "type": "object",
+      "required": ["path", "sha256", "size"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "size": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

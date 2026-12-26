@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sonarix.local/schemas/categories.schema.json",
+  "title": "SONARIX Categories",
+  "type": "object",
+  "required": ["schemaVersion", "revision", "updatedAt", "categories"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "revision": { "type": "integer", "minimum": 0 },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "categories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "order", "visible", "archived"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-zA-Z0-9_-]{3,64}$" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "parentId": { "type": ["string", "null"] },
+          "description": { "type": "string", "maxLength": 500 },
+          "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+          "icon": { "type": "string", "maxLength": 64 },
+          "artworkEndpoint": { "type": ["string", "null"] },
+          "order": { "type": "integer", "minimum": 0 },
+          "visible": { "type": "boolean" },
+          "archived": { "type": "boolean" },
+          "isDefaultSeed": { "type": "boolean" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  }
+}

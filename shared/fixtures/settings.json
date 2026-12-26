@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "updatedAt": "2026-01-01T00:00:00.000Z",
+  "branding": {
+    "appTitle": "SONARIX",
+    "welcomeText": "Offline-ready live DJ performance console",
+    "bannerText": null,
+    "splashArtworkEndpoint": null,
+    "deckAColor": "#1E90FF",
+    "deckBColor": "#FF7A18",
+    "accentColor": "#00D4FF",
+    "backgroundColor": "#0B0D10",
+    "surfaceColor": "#151920"
+  },
+  "features": {
+    "samplerEnabled": true,
+    "recordingEnabled": true,
+    "automixEnabled": true,
+    "effectsEnabled": true,
+    "localImportEnabled": true,
+    "playlistsEnabled": true,
+    "syncEnabled": true
+  },
+  "audioDefaults": {
+    "tempoRangePercent": 10,
+    "crossfaderCurve": "smooth",
+    "preferredBufferFrames": 256,
+    "masterGainDb": 0,
+    "limiterEnabled": true,
+    "eqLowKillHz": 250,
+    "eqHighKillHz": 4000,
+    "defaultFxPreset": "Club Clean"
+  },
+  "syncPolicy": {
+    "defaultNetworkMode": "wifi_only",
+    "largeTransferConfirmBytes": 104857600,
+    "updateReminderHours": 24,
+    "backgroundSyncEnabled": true
+  },
+  "announcements": []
+}

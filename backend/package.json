@@ -1,0 +1,21 @@
+{
+  "name": "@sonarix/backend",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./dist/backend/src/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "node src/index.ts",
+    "start": "node dist/backend/src/index.js",
+    "test": "node --test tests/backend.test.ts",
+    "init-admin": "node src/cli/initAdmin.ts",
+    "seed:signals": "node src/cli/seedDemoFixtures.ts"
+  },
+  "dependencies": {
+    "@sonarix/shared": "file:../shared"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "@types/node": "^22.10.0"
+  }
+}

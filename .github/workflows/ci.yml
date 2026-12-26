@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify-and-test-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Verify database-free architecture
+        run: node deployment/scripts/verify-no-db.mjs
+      - name: Run shared schema tests
+        run: node --test shared/tests/schemas.test.ts
+      - name: Run backend API end-to-end tests
+        run: node --test backend/tests/backend.test.ts
+      - name: Compile & run native DSP host unit tests
+        run: |
+          g++ -std=c++20 -Iandroid/native-engine/src/main/cpp \
+            android/native-engine/src/main/cpp/Mixer.cpp \
+            android/native-engine/src/main/cpp/EffectsChain.cpp \
+            android/native-engine/src/main/cpp/tests/dsp_unit_tests.cpp \
+            -o /tmp/sonarix_dsp_tests
+          /tmp/sonarix_dsp_tests
+      - name: Build Next.js admin website
+        working-directory: website
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
