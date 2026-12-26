@@ -14,7 +14,7 @@ on:
         default: "https://sonarix-api.onrender.com"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-debug-apk:
@@ -51,15 +51,16 @@ jobs:
           API_URL: ${{ inputs.api_base_url || vars.SONARIX_API_BASE_URL || 'https://sonarix-api.onrender.com' }}
         run: |
           set -o pipefail
-          gradle verifyNoDatabaseDependencies :app:assembleDebug -PSONARIX_API_BASE_URL="$API_URL" --no-daemon --stacktrace 2>&1 | tee gradle-build.log
+          gradle verifyNoDatabaseDependencies :app:assembleDebug -PSONARIX_API_BASE_URL="$API_URL" --no-daemon 2>&1 | tee gradle-build.log
 
-      - name: Summarize Gradle failure if build failed
+      - name: Annotate Gradle failure details
         if: failure()
         run: |
-          echo "### Gradle Build Error Tail" >> "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
-          tail -n 120 android/gradle-build.log >> "$GITHUB_STEP_SUMMARY" || true
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          if [ -f android/gradle-build.log ]; then
+            # Emit focused error lines as GitHub workflow annotations for easy diagnosis
+            ERR=$(grep -E "FAILURE:|What went wrong:|> |e: |error:|FAILED|Caused by:|Exception" android/gradle-build.log | tail -n 25 | tr '\n' ' ' | cut -c1-1200)
+            echo "::error title=Gradle Failure::$ERR"
+          fi
 
       - name: Package APK & SHA-256 checksum
         run: |
@@ -74,3 +75,15 @@ jobs:
           name: SONARIX-v1.0.0-debug-apk
           path: dist-apk/
           retention-days: 30
+
+      - name: Publish installable APK to latest-debug-apk prerelease
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-debug-apk
+          name: "SONARIX v1.0.0 (Debug APK)"
+          prerelease: true
+          make_latest: "false"
+          body: "Automated debug APK build for direct phone installation via `adb install -r SONARIX-v1.0.0-debug.apk`."
+          files: |
+            dist-apk/SONARIX-v1.0.0-debug.apk
+            dist-apk/SONARIX-v1.0.0-debug.apk.sha256
